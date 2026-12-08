@@ -1,8 +1,40 @@
+<div align="center">
+
 # EventFlow
 
-Spring Boot backend to manage conferences and fairs: events, sessions, registrations with QR-code check-in, personal agendas and session reviews.
+**Spring Boot backend for conferences and fairs: events, sessions, QR-code check-in, personal agendas and reviews.**
 
-> 🚧 **Work in progress.** The project is built in sprints, starting from a domain model and business rules written before the first line of code. See the [Roadmap](#roadmap).
+![Java](https://img.shields.io/badge/Java-21-ED8B00?logo=openjdk&logoColor=white)
+![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3-6DB33F?logo=springboot&logoColor=white)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16%2B-4169E1?logo=postgresql&logoColor=white)
+![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white)
+![Status](https://img.shields.io/badge/Status-In%20progress-yellow)
+
+</div>
+
+---
+
+## At a glance
+
+| | |
+| --- | --- |
+| **What it does** | Manages events and their sessions, registers participants, checks them in with a single-use QR code, and lets each one build a conflict-free agenda and review the sessions they attended. |
+| **How it is built** | Feature-based packages, a database that enforces the critical rules (uniqueness, capacity, rating range), and atomic SQL for the seat booking, so two requests never take the last seat. |
+| **Status** | Domain model, business rules and data model done. Sprint 0 (setup) is next. |
+| **Key numbers** | 6 tables · 5 business rules · 3 composite unique constraints · 7 sprints · 0 lines of Java yet |
+
+## Contents
+
+- [Why this project](#why-this-project)
+- [Domain](#domain)
+- [Data model](#data-model)
+- [Business rules](#business-rules)
+- [Design decisions](#design-decisions)
+- [Tech stack](#tech-stack)
+- [Roadmap](#roadmap)
+- [Running locally](#running-locally)
+
+---
 
 ## Why this project
 
@@ -11,7 +43,7 @@ EventFlow starts from a software project scope for a mobile event management app
 ## Domain
 
 | Entity | Description |
-|---|---|
+| --- | --- |
 | **User** | A participant or an organizer. |
 | **Event** | A conference or fair, with start and end dates, location and status. |
 | **Session** | A talk or workshop inside an event, with room, speaker and seat capacity. |
@@ -108,7 +140,7 @@ The database enforces what it can (uniqueness, value ranges, the capacity check)
 - **Seat booking uses an atomic conditional update** (`UPDATE ... WHERE reserved_seats < capacity`). The service checks the number of affected rows: `0` means the session is full. Checking first and writing afterwards would let two simultaneous requests both take the last seat. A `CHECK (reserved_seats <= capacity)` constraint is the last safety net.
 - **Timestamps are `TIMESTAMPTZ`**, so an event in Madrid and a participant in Brazil see the same instant in their own time zone.
 
-## Stack
+## Tech stack
 
 Java 21 · Spring Boot 3 · Spring Web · Spring Data JPA (Hibernate) · PostgreSQL · Flyway · Bean Validation · Spring Security with JWT · springdoc (OpenAPI) · JUnit 5 · Mockito · Testcontainers · Docker Compose · GitHub Actions
 
