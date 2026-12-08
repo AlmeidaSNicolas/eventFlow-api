@@ -10,7 +10,8 @@
   "stack": [
     "Java",
     "Spring Boot",
-    "PostgreSQL"
+    "PostgreSQL",
+    "Docker"
   ],
   "featured": false,
   "order": 2
