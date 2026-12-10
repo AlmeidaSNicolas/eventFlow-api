@@ -1,0 +1,29 @@
+# Keep the build context small and free of secrets. The Dockerfile only needs
+# mvnw, .mvn/, pom.xml and src/.
+
+# Build output: the image builds its own jar, a local one would only slow
+# down the context upload (and could be stale).
+target/
+
+# Version control and IDE files
+.git
+.gitignore
+.idea/
+*.iml
+.vscode/
+.DS_Store
+
+# Secrets: never send the real .env into an image
+.env
+.env.*
+
+# Docs and Docker files are not needed inside the image
+*.md
+Dockerfile
+.dockerignore
+docker-compose*.yml
+portfolio.json
+
+# CI and logs
+.github/
+*.log
