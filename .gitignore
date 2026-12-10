@@ -1,0 +1,34 @@
+# Maven
+target/
+!.mvn/wrapper/maven-wrapper.jar
+!**/src/main/**/target/
+!**/src/test/**/target/
+
+# Local secrets (use .env.example as the template)
+.env
+.env.*
+!.env.example
+
+# IntelliJ IDEA: the whole folder is ignored. The project is imported from
+# pom.xml, so nothing in .idea needs to be shared (it held local JDK paths).
+.idea/
+*.iws
+*.iml
+*.ipr
+out/
+
+# Eclipse / VS Code
+.classpath
+.project
+.settings/
+.vscode/
+bin/
+
+# Logs
+*.log
+logs/
+
+# OS
+.DS_Store
+._*
+Thumbs.db

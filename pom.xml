@@ -1,0 +1,133 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <!-- The Boot parent brings a BOM (tested versions of every Spring/Hibernate/Jackson/Testcontainers lib)
+         and sensible plugin defaults. That is why most dependencies below have no <version>.
+         Same version as PortfolioSync (4.1.2). -->
+    <parent>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-parent</artifactId>
+        <version>4.1.2</version>
+        <relativePath/>
+    </parent>
+
+    <groupId>io.github.almeidasnicolas</groupId>
+    <artifactId>eventflow-api</artifactId>
+    <version>0.0.1-SNAPSHOT</version>
+    <name>EventFlow</name>
+    <description>Spring Boot backend for conferences and fairs: events, sessions, QR check-in, agendas and reviews.</description>
+
+    <properties>
+        <java.version>21</java.version>
+        <!-- Libraries outside the Boot BOM need an explicit version.
+             springdoc 3.x targets Spring Boot 4 (2.x was for Boot 3). Same version as PortfolioSync. -->
+        <springdoc.version>3.2.0</springdoc.version>
+    </properties>
+
+    <!-- Spring Security and JWT (jjwt) are NOT here on purpose: they come in Sprint 2 (see README roadmap).
+         Adding the security starter earlier locks Swagger behind a login and makes every POST/PUT/DELETE
+         return 403 (CSRF) before any security rule exists. -->
+
+    <dependencies>
+        <!-- HTTP layer: Spring MVC + embedded Tomcat + Jackson (JSON).
+             Boot 4 split the old "starter-web" into per-technology starters; webmvc is the servlet one. -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-webmvc</artifactId>
+        </dependency>
+
+        <!-- Input validation on DTOs (@Valid, @NotBlank...), Hibernate Validator implementation. -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-validation</artifactId>
+        </dependency>
+
+        <!-- Persistence: Spring Data repositories on top of JPA/Hibernate + HikariCP connection pool. -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-data-jpa</artifactId>
+        </dependency>
+
+        <!-- Schema migrations: Flyway owns the schema (versioned SQL), Hibernate only validates it.
+             In Boot 4 the Flyway auto-configuration lives in its own starter (flyway-core alone is not enough).
+             Since Flyway 10 each database has its own module, so PostgreSQL support is a separate artifact. -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-flyway</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.flywaydb</groupId>
+            <artifactId>flyway-database-postgresql</artifactId>
+        </dependency>
+
+        <!-- JDBC driver: only needed when the app runs, never at compile time (code talks to JPA, not to the driver). -->
+        <dependency>
+            <groupId>org.postgresql</groupId>
+            <artifactId>postgresql</artifactId>
+            <scope>runtime</scope>
+        </dependency>
+
+        <!-- Operations: /actuator/health for Docker healthchecks and deploy probes. -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-actuator</artifactId>
+        </dependency>
+
+        <!-- API docs: generates the OpenAPI spec from the controllers and serves Swagger UI. -->
+        <dependency>
+            <groupId>org.springdoc</groupId>
+            <artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
+            <version>${springdoc.version}</version>
+        </dependency>
+
+        <!-- Tests. In Boot 4 each technology has its own test starter (each one brings JUnit 5, Mockito, AssertJ):
+             webmvc-test for @WebMvcTest/MockMvc, data-jpa-test for @DataJpaTest, flyway-test so migrations
+             run inside test slices. -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-webmvc-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-data-jpa-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-flyway-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <!-- Integration tests against a real PostgreSQL in Docker instead of H2,
+             so Flyway scripts and native SQL run exactly as in production.
+             Testcontainers 2.x (managed by Boot 4) renamed its modules with the "testcontainers-" prefix. -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-testcontainers</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.testcontainers</groupId>
+            <artifactId>testcontainers-junit-jupiter</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.testcontainers</groupId>
+            <artifactId>testcontainers-postgresql</artifactId>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <!-- Packages an executable "fat" jar (java -jar) and provides mvn spring-boot:run. -->
+            <plugin>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-maven-plugin</artifactId>
+            </plugin>
+        </plugins>
+    </build>
+
+</project>
