@@ -2,6 +2,16 @@
 # Activate with SPRING_PROFILES_ACTIVE=dev (or -Dspring.profiles.active=dev).
 
 spring:
+  # Local defaults (LOCAL ONLY, never real credentials).
+  # Same values as .env.example and the docker-compose defaults:
+  # Postgres from `docker compose up -d`, reached through host port 5433.
+  # An environment variable (DB_URL, DB_USERNAME, DB_PASSWORD) still wins
+  # over the value after ":".
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5433/eventflow}
+    username: ${DB_USERNAME:eventflow}
+    password: ${DB_PASSWORD:eventflow}
+
   jpa:
     # Keep show-sql off: it prints to stdout without timestamps or levels.
     # The logger below gives the same SQL through the normal log output.

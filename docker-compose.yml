@@ -16,7 +16,7 @@ services:
     environment:
       POSTGRES_DB: ${POSTGRES_DB:-eventflow}
       POSTGRES_USER: ${POSTGRES_USER:-eventflow}
-      # Local-only default, the same as application.yml and .env.example.
+      # Local-only default, the same as application-dev.yml and .env.example.
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-eventflow}
     ports:
       # host:container. 5433 on the Mac so it does not clash with other local
