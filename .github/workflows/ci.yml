@@ -1,0 +1,27 @@
+# CI: build and test on every push to main and on every pull request.
+# ubuntu-latest already has Docker, so Testcontainers works without extra setup.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # Same JDK as the project (java.version 21 in pom.xml).
+      # cache: maven reuses ~/.m2 between runs, so dependencies are not downloaded every time.
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+
+      # verify = compile + unit/integration tests + package.
+      # -B: batch mode, cleaner logs without download progress bars.
+      - name: Build and test
+        run: ./mvnw -B verify
