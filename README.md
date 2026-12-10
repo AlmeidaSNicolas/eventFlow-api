@@ -5,7 +5,7 @@
 **Spring Boot backend for conferences and fairs: events, sessions, QR-code check-in, personal agendas and reviews.**
 
 ![Java](https://img.shields.io/badge/Java-21-ED8B00?logo=openjdk&logoColor=white)
-![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3-6DB33F?logo=springboot&logoColor=white)
+![Spring Boot](https://img.shields.io/badge/Spring%20Boot-4.1-6DB33F?logo=springboot&logoColor=white)
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16%2B-4169E1?logo=postgresql&logoColor=white)
 ![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white)
 ![Status](https://img.shields.io/badge/Status-In%20progress-yellow)
@@ -76,7 +76,7 @@ erDiagram
         bigint id PK
         bigint organizer_id FK
         varchar title
-        text description
+        text description "NULL"
         varchar location
         timestamptz starts_at
         timestamptz ends_at
@@ -86,8 +86,8 @@ erDiagram
         bigint id PK
         bigint event_id FK
         varchar title
-        varchar speaker
-        varchar room
+        varchar speaker "NULL (to be announced)"
+        varchar room "NULL (to be announced)"
         timestamptz starts_at
         timestamptz ends_at
         int capacity
@@ -120,6 +120,14 @@ erDiagram
 
 Composite unique constraints: `registrations (user_id, event_id)`, `agenda_items (registration_id, session_id)`, `reviews (user_id, session_id)`.
 
+Every column not marked `NULL` is `NOT NULL`. The migration (`V1__create_schema.sql`) also adds these constraints and defaults:
+
+- `CHECK (ends_at > starts_at)` on `events` and `sessions`.
+- `CHECK (capacity > 0)` and `CHECK (reserved_seats >= 0 AND reserved_seats <= capacity)` on `sessions`.
+- `CHECK` on the allowed values of `users.role`, `events.status` and `registrations.status`.
+- Defaults: `role = 'PARTICIPANT'`, `events.status = 'DRAFT'`, `registrations.status = 'CONFIRMED'`, `reserved_seats = 0`, and `now()` for `created_at`, `registered_at` and `added_at`.
+- `ON DELETE`: `CASCADE` only from an event to its sessions; `RESTRICT` everywhere else (cancelling is a status change, not a delete).
+
 ## Business rules
 
 1. Check-in happens only on the day of the event, and each QR code can be used once.
@@ -142,7 +150,7 @@ The database enforces what it can (uniqueness, value ranges, the capacity check)
 
 ## Tech stack
 
-Java 21 · Spring Boot 3 · Spring Web · Spring Data JPA (Hibernate) · PostgreSQL · Flyway · Bean Validation · Spring Security with JWT · springdoc (OpenAPI) · JUnit 5 · Mockito · Testcontainers · Docker Compose · GitHub Actions
+Java 21 · Spring Boot 4.1 · Spring Web MVC · Spring Data JPA (Hibernate) · PostgreSQL · Flyway · Bean Validation · Spring Security with JWT · springdoc (OpenAPI) · JUnit 5 · Mockito · Testcontainers · Docker Compose · GitHub Actions
 
 ## Roadmap
 
@@ -156,4 +164,33 @@ Java 21 · Spring Boot 3 · Spring Web · Spring Data JPA (Hibernate) · Postgre
 
 ## Running locally
 
-Setup instructions will be added in Sprint 0.
+Requirements: JDK 21 and Docker. Maven is not needed: the project ships the Maven Wrapper (`./mvnw`).
+
+1. **Start PostgreSQL** (Docker Compose, PostgreSQL 16 on host port **5433**, so it does not clash with another local Postgres on 5432):
+
+   ```bash
+   docker compose up -d
+   docker compose ps          # wait until postgres is "healthy"
+   ```
+
+2. **Environment (optional).** The defaults in `application.yml`, `docker-compose.yml` and `.env.example` are the same (`eventflow` / `eventflow` on `localhost:5433`), so a local run needs no variables. To change them, copy the example file and edit it:
+
+   ```bash
+   cp .env.example .env
+   ```
+
+   Docker Compose reads `.env` automatically. For the app run from IntelliJ, point the run configuration's environment variables to the same `.env` file.
+
+3. **Run the application with the `dev` profile:**
+
+   ```bash
+   ./mvnw spring-boot:run -Dspring-boot.run.profiles=dev
+   ```
+
+   or, in IntelliJ, set *Active profiles* to `dev`. Flyway applies the migrations on startup.
+
+4. **Check it is up:** `http://localhost:8080/actuator/health` and Swagger UI at `http://localhost:8080/swagger-ui.html`.
+
+To run the API inside Docker as well (app + database): `docker compose --profile app up -d --build`.
+
+Stop with `docker compose down` (data kept) or `docker compose down -v` (deletes the database volume; Flyway recreates the schema on the next start).

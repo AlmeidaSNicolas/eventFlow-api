@@ -1,0 +1,60 @@
+# Local environment for EventFlow.
+#
+#   docker compose up -d                 -> only PostgreSQL (day-to-day development:
+#                                          run the app from IntelliJ with the `dev` profile)
+#   docker compose --profile app up -d   -> PostgreSQL + the app built from the Dockerfile
+#
+# The `app` service is under the `app` profile so the default command does not
+# build and start a second copy of the API that would fight IntelliJ for port 8080.
+#
+# Values come from .env (copy .env.example to .env). Compose reads .env
+# automatically to fill the ${...} placeholders below.
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-eventflow}
+      POSTGRES_USER: ${POSTGRES_USER:-eventflow}
+      # Local-only default, the same as application.yml and .env.example.
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-eventflow}
+    ports:
+      # host:container. 5433 on the Mac so it does not clash with other local
+      # Postgres containers (PortfolioSync uses 5432). Inside the container,
+      # Postgres still listens on 5432. Bound to 127.0.0.1: not exposed to the LAN.
+      - "127.0.0.1:5433:5432"
+    volumes:
+      # Named volume: data survives `docker compose down`.
+      # `docker compose down -v` deletes it (clean database, Flyway runs from scratch).
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      # pg_isready says when Postgres accepts connections, which is later than
+      # "container started". $$ escapes $ so the variables are read inside the container.
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+
+  app:
+    profiles: ["app"]
+    build: .
+    depends_on:
+      postgres:
+        # Wait for the healthcheck, not just for the container to start,
+        # otherwise Flyway would try to connect before Postgres is ready.
+        condition: service_healthy
+    ports:
+      - "8080:8080"
+    environment:
+      # Inside the compose network the database host is the service name
+      # `postgres`, not localhost (localhost would be the app container itself),
+      # and the port is the container port 5432, not the host port 5433.
+      DB_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB:-eventflow}
+      DB_USERNAME: ${POSTGRES_USER:-eventflow}
+      DB_PASSWORD: ${POSTGRES_PASSWORD:-eventflow}
+      # No SPRING_PROFILES_ACTIVE: the container runs with the default profile;
+      # `dev` is only for local runs from the IDE.
+
+volumes:
+  postgres-data:

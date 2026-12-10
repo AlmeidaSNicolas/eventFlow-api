@@ -1,0 +1,51 @@
+spring:
+  application:
+    name: eventflow-api
+
+  # Values come from environment variables (Docker / CI / prod).
+  # The part after ":" is the local default, the same values as
+  # .env.example and the docker-compose defaults (host port 5433).
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5433/eventflow}
+    username: ${DB_USERNAME:eventflow}
+    password: ${DB_PASSWORD:eventflow}
+
+  jpa:
+    hibernate:
+      # Flyway owns the schema (src/main/resources/db/migration).
+      # Hibernate only checks at startup that the entities match the tables,
+      # and fails fast if they do not. It never creates or alters anything.
+      ddl-auto: validate
+    # Disabled on purpose. With open-in-view the DB connection stays open
+    # until the HTTP response is written, so lazy loading "works" in the
+    # controller and hides N+1 queries. With it off, the service layer must
+    # load what it needs inside the @Transactional method and return DTOs.
+    open-in-view: false
+    properties:
+      hibernate:
+        jdbc:
+          # Read/write timestamps in UTC, whatever the server/JVM time zone.
+          time_zone: UTC
+
+  flyway:
+    enabled: true
+    # Default location, written explicitly for clarity.
+    locations: classpath:db/migration
+
+server:
+  port: 8080
+
+management:
+  endpoints:
+    web:
+      exposure:
+        # Only /actuator/health is public. Other endpoints (env, beans...)
+        # can leak configuration.
+        include: health
+
+# springdoc defaults: /v3/api-docs and /swagger-ui.html
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
