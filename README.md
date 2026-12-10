@@ -20,8 +20,8 @@
 | --- | --- |
 | **What it does** | Manages events and their sessions, registers participants, checks them in with a single-use QR code, and lets each one build a conflict-free agenda and review the sessions they attended. |
 | **How it is built** | Feature-based packages, a database that enforces the critical rules (uniqueness, capacity, rating range), and atomic SQL for the seat booking, so two requests never take the last seat. |
-| **Status** | Domain model, business rules and data model done. Sprint 0 (setup) is next. |
-| **Key numbers** | 6 tables · 5 business rules · 3 composite unique constraints · 7 sprints · 0 lines of Java yet |
+| **Status** | Sprint 0 (setup) done: build, Docker Compose, Flyway schema, context test and CI. Sprint 1 (events and sessions) is next. |
+| **Key numbers** | 6 tables · 5 business rules · 3 composite unique constraints · 7 sprints |
 
 ## Contents
 
@@ -154,7 +154,7 @@ Java 21 · Spring Boot 4.1 · Spring Web MVC · Spring Data JPA (Hibernate) · P
 
 ## Roadmap
 
-- [ ] **Sprint 0: Setup.** Project skeleton, Docker Compose with PostgreSQL, Flyway, data model diagram.
+- [x] **Sprint 0: Setup.** Project skeleton, Docker Compose with PostgreSQL, Flyway, data model diagram, context test with Testcontainers, CI.
 - [ ] **Sprint 1: Events and sessions.** CRUD, DTOs, Bean Validation, global error handling with `@ControllerAdvice`.
 - [ ] **Sprint 2: Users.** Registration, login with JWT, roles with Spring Security.
 - [ ] **Sprint 3: Registration and QR check-in.** Capacity and single-use QR rules, transactions, concurrent seat booking.
@@ -173,7 +173,7 @@ Requirements: JDK 21 and Docker. Maven is not needed: the project ships the Mave
    docker compose ps          # wait until postgres is "healthy"
    ```
 
-2. **Environment (optional).** The defaults in `application.yml`, `docker-compose.yml` and `.env.example` are the same (`eventflow` / `eventflow` on `localhost:5433`), so a local run needs no variables. To change them, copy the example file and edit it:
+2. **Environment (optional).** The local defaults in `application-dev.yml`, `docker-compose.yml` and `.env.example` are the same (`eventflow` / `eventflow` on `localhost:5433`), so a local run needs no variables. The base `application.yml` has no defaults on purpose: outside the `dev` profile the app fails at startup if `DB_URL`, `DB_USERNAME` or `DB_PASSWORD` is missing. To change them, copy the example file and edit it:
 
    ```bash
    cp .env.example .env
@@ -190,6 +190,8 @@ Requirements: JDK 21 and Docker. Maven is not needed: the project ships the Mave
    or, in IntelliJ, set *Active profiles* to `dev`. Flyway applies the migrations on startup.
 
 4. **Check it is up:** `http://localhost:8080/actuator/health` and Swagger UI at `http://localhost:8080/swagger-ui.html`.
+
+**Tests:** `./mvnw verify` (needs Docker running: Testcontainers starts a throwaway PostgreSQL 16 for the integration tests).
 
 To run the API inside Docker as well (app + database): `docker compose --profile app up -d --build`.
 
