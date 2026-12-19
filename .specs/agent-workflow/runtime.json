@@ -1,0 +1,99 @@
+{
+  "schemaVersion": 1,
+  "project": {
+    "name": "EventFlow API",
+    "slug": "eventflow-api",
+    "repoUrl": "https://github.com/AlmeidaSNicolas/eventFlow-api",
+    "baseBranch": "main",
+    "branchPattern": "feature/<KEY>",
+    "languages": "Java 21",
+    "frameworks": "Spring Boot 4.1.2",
+    "packageManager": "maven",
+    "commands": {
+      "install": "./mvnw -B dependency:resolve",
+      "build": "./mvnw -B -DskipTests package",
+      "test": "./mvnw -B verify",
+      "testSingle": "./mvnw -B test -Dtest=<TestClass>",
+      "lint": "n/a",
+      "typecheck": "n/a",
+      "e2e": "n/a",
+      "runLocal": "./mvnw spring-boot:run",
+      "deploy": "n/a"
+    },
+    "ticketTool": {
+      "name": "GitHub Issues",
+      "guide": "guides/github.md",
+      "workspace": "AlmeidaSNicolas",
+      "project": "eventFlow-api",
+      "keyPattern": "EVF-<n>"
+    },
+    "specTool": {
+      "name": "n/a"
+    },
+    "codeHost": {
+      "name": "GitHub",
+      "cli": "gh"
+    },
+    "qaProductGuides": "n/a"
+  },
+  "scripts": {
+    "agents": "n/a",
+    "authAdmin": "n/a"
+  },
+  "sandbox": {
+    "namePrefix": "eventflow-api-agents",
+    "defaultEngine": "claude",
+    "memory": "auto",
+    "cpus": 0,
+    "worktreesRoot": "/home/agent/worktrees",
+    "networkAllowHosts": [
+      "repo.maven.apache.org:443"
+    ],
+    "localHostPorts": [],
+    "networkAllowHostsByEngine": {
+      "claude": [
+        "api.anthropic.com:443",
+        "a-api.anthropic.com:443"
+      ]
+    },
+    "productionHosts": [],
+    "worktreesRootNote": "Disco interno do sandbox. O mount do host pode nao honrar rename, hardlink ou symlink exigidos por gerenciadores de pacotes; nao instale dependencias nem meca a partir dele."
+  },
+  "capacity": {
+    "maxAgentsIncludingCoordinator": 10,
+    "developerWip": 1,
+    "qaWip": 1,
+    "reviewerWip": 1
+  },
+  "authBroker": {
+    "serverName": "n/a",
+    "tools": {
+      "profiles": "n/a",
+      "login": "n/a",
+      "dispose": "n/a"
+    },
+    "sessionTtlMinutes": 60
+  },
+  "qaRuntime": {
+    "uiAutomationTool": "n/a",
+    "uiAutomationVersion": "n/a",
+    "target": "n/a"
+  },
+  "mcp": {
+    "requiredRemoteServers": []
+  },
+  "models": {
+    "claude": {
+      "coordinator": "sonnet",
+      "developer": "sonnet",
+      "qa": "sonnet",
+      "reviewer": "sonnet"
+    },
+    "codex": {
+      "coordinator": "n/a",
+      "developer": "n/a",
+      "qa": "n/a",
+      "reviewer": "n/a"
+    }
+  }
+}
